@@ -19,11 +19,12 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import date
 
 import filters
 import spotify_client as spc
 import tags
+import webdata
 
 TAGS_FILE = "tags.csv"
 STATE_FILE = "playlists.json"      # merkt sich, welche Kategorie welche Playlist-ID hat
@@ -148,12 +149,15 @@ def cmd_sync(args, settings):
             continue
         pid = get_or_create_playlist(sp, state, cat, name, settings, args.probe)
         spc.set_playlist_songs(sp, pid, uris)
+        sp.playlist_change_details(pid, description=f"{cat} · {len(uris)} Songs · "
+                                   f"aktualisiert am {date.today():%d.%m.%Y}")
         save_state(state)  # nach jeder Playlist speichern, falls etwas schiefgeht
 
     if args.probe:
         print("(Probelauf: nichts wurde geändert)")
     else:
         print("Fertig! Alle Unter-Playlists sind aktuell.")
+        write_web_files(settings)  # Web-App-Daten gleich mit aktualisieren
 
 
 def cmd_mix(args, settings):
@@ -188,27 +192,20 @@ def cmd_web(args, settings):
     Schreibt web/songs.json: alle Songs mit ihren Kategorien und die Links
     zu den Unter-Playlists. Die Web-App liest nur diese Datei, sie braucht
     dafür keinen Zugriff auf deinen Account.
+    Braucht selbst keine Verbindung zu Spotify: alles kommt aus tags.csv
+    (die Reihenfolge dort ist dank 'export' schon die der Master-Playlist).
     """
-    sp = spc.connect(settings)
-    categories, songs = load_tagged_songs_in_master_order(sp, settings)
-    state = load_state()
-    master_id = sp.playlist(settings["master"], fields="id")["id"]
+    write_web_files(settings)
 
-    data = {
-        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "prefix": settings["prefix"],
-        "master": master_id,
-        "categories": [
-            {"name": c, "playlist": state["playlists"].get(c),
-             "count": sum(1 for s in songs if c in s["tags"])}
-            for c in categories
-        ],
-        "songs": [
-            {"uri": s["uri"], "title": s["title"], "artist": s["artist"],
-             "tags": [c for c in categories if c in s["tags"]]}
-            for s in songs
-        ],
-    }
+
+def write_web_files(settings):
+    categories, songs = tags.read_tags(TAGS_FILE)
+    if not songs:
+        sys.exit("tags.csv ist leer. Zuerst 'python sync.py export' ausführen.")
+    data = webdata.build(
+        categories, songs, load_state()["playlists"],
+        prefix=settings["prefix"], master_id=webdata.playlist_id(settings["master"]),
+    )
     with open(WEB_DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
 
