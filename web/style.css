@@ -56,3 +56,11 @@ button.link { background: none; border: 0; color: var(--muted); text-decoration:
 .status { min-height: 1.2em; }
 .status.error { color: var(--red); }
 footer { margin-top: 40px; text-align: center; }
+
+#favName {
+  flex: 1; min-width: 0; background: var(--card); color: var(--text);
+  border: 1px solid #444; border-radius: 999px; padding: 8px 14px; font-size: 15px;
+}
+.chip.fav { border-color: var(--accent); color: var(--accent); }
+.chip.fav .x { margin-left: 8px; opacity: 0.7; }
+#favorites { margin-bottom: 4px; }

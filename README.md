@@ -26,6 +26,8 @@ Unter-Playlists auf Spotify          web/songs.json → Web-App (PWA)
 - **Web-App** (`web/`): statische Seite, als App auf dem Homescreen. Feste
   Playlists öffnen direkt in Spotify; ein eigener Mix wird per einmaligem
   Spotify-Login (PKCE, ohne Server und ohne Secret) in eine "Mix"-Playlist geschrieben.
+  Lieblings-Mixe lassen sich als Favoriten speichern.
+- **Tagging-Tool** (`tagger.py`): lokale Browser-Oberfläche zum Kreuze-Setzen.
 
 ## Setup
 
@@ -48,13 +50,18 @@ cp config.example.env .env      # danach .env mit deinen Werten ausfüllen
 ### 3. Benutzen
 ```bash
 python sync.py check                       # Login testen
-python sync.py export --kategorien "Dinner,Reggae,Hip-Hop"
-# tags.csv öffnen und Kreuze setzen
+python sync.py export                      # neue Songs in tags.csv übernehmen
+python tagger.py                           # Kreuze setzen im Browser (oder tags.csv in Excel)
 python sync.py sync --probe                # zeigt nur an, was passieren würde
 python sync.py sync                        # Unter-Playlists erstellen
 python sync.py mix --ohne "Hip-Hop ausser Kanye" --ohne Reggae --probe
-python sync.py web                         # Daten für die Web-App
+python sync.py web                         # Daten für die Web-App (macht sync auch automatisch)
 ```
+
+### Tagging-Tool
+`python tagger.py` öffnet eine lokale Seite mit allen Songs. Pro Song Kategorien antippen,
+neue Kategorien oben hinzufügen, mit ⌘S speichern. Filter "Nur ohne Kreuz" zeigt, was noch fehlt,
+▶ spielt den Song in Spotify an. Vor jedem Speichern wird `tags.csv.bak` angelegt.
 
 ### Tabelle `tags.csv`
 | uri | Titel | Interpret | Dinner | Reggae | Hip-Hop | Kanye |

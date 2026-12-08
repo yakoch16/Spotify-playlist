@@ -96,6 +96,52 @@ function renderFilter() {
   $("play").disabled = n === 0;
 }
 
+// ---------- Favoriten: gespeicherte Mix-Einstellungen ----------
+
+const loadFavorites = () => JSON.parse(localStorage.getItem("favorites") || "[]");
+const saveFavorites = (favs) => localStorage.setItem("favorites", JSON.stringify(favs));
+
+function renderFavorites() {
+  const favs = loadFavorites();
+  const box = $("favorites");
+  box.innerHTML = "";
+  $("favHint").hidden = favs.length === 0;
+  favs.forEach((fav, i) => {
+    const b = document.createElement("button");
+    b.className = "chip fav";
+    b.textContent = fav.name;
+    const x = document.createElement("span");
+    x.className = "x";
+    x.textContent = "✕";
+    x.title = "Favorit löschen";
+    x.addEventListener("click", (e) => {
+      e.stopPropagation();
+      saveFavorites(loadFavorites().filter((_, j) => j !== i));
+      renderFavorites();
+    });
+    b.appendChild(x);
+    b.addEventListener("click", () => {
+      state = JSON.parse(JSON.stringify(fav.state));
+      $("shuffle").checked = !!fav.shuffle;
+      saveState();
+      renderFilter();
+      setStatus(`Favorit "${fav.name}" geladen.`);
+    });
+    box.appendChild(b);
+  });
+}
+
+function addFavorite() {
+  const name = $("favName").value.trim();
+  if (!name) return setStatus("Gib dem Mix zuerst einen Namen.", true);
+  const favs = loadFavorites().filter((f) => f.name !== name); // gleicher Name = überschreiben
+  favs.push({ name, state: JSON.parse(JSON.stringify(state)), shuffle: $("shuffle").checked });
+  saveFavorites(favs);
+  $("favName").value = "";
+  renderFavorites();
+  setStatus(`"${name}" gemerkt.`);
+}
+
 function setStatus(text, error = false) {
   $("status").textContent = text;
   $("status").className = "status" + (error ? " error" : "");
@@ -152,6 +198,8 @@ async function main() {
   $("subtitle").textContent = `${data.songs.length} Songs`;
   renderPlaylists();
   renderFilter();
+  renderFavorites();
+  $("favSave").addEventListener("click", addFavorite);
 
   $("shuffle").checked = localStorage.getItem("shuffle") === "1";
   $("shuffle").addEventListener("change", () =>

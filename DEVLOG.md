@@ -40,11 +40,41 @@ Feldnamen (`item` und `track`) akzeptiert.
 Python (Skript) und JavaScript (Web-App) müssen exakt gleich filtern. Lösung: eine
 gemeinsame Datei mit Testfällen (`tests/filter_cases.json`), die beide Testsuites prüfen.
 
-### Stand
+### Stand (Abend)
 - [x] Projektstruktur, `.gitignore`, `.env`-Vorlage
 - [x] `sync.py` mit `check`, `export`, `sync`, `mix`, `web`
 - [x] Filter-Logik + Tests (Python und JavaScript, alle grün)
 - [x] Web-App-Grundgerüst mit Demo-Daten, Homescreen-Icon
-- [ ] Spotify-App im Dashboard anlegen und ersten Login testen
-- [ ] Erste Kategorien taggen
-- [ ] Web-App hosten (HTTPS) und auf ihrem Handy installieren
+- [x] Spotify-App im Dashboard angelegt, erster Login klappt, 298 Songs exportiert
+
+### Lektion: Secrets
+Beim Einrichten ist das Client Secret einmal versehentlich im Chat gelandet. Sofort im
+Dashboard rotiert. Seitdem prüft `sync.py`, ob in `.env` noch Platzhalter stehen, und
+`.env` ist von Anfang an in `.gitignore`.
+
+---
+
+## 9. Dezember 2026 (Nacht): Ausbau
+
+### Tagging-Tool statt Excel
+Rund 300 Songs in einer Tabelle anzukreuzen ist mühsam. Neu: `python tagger.py` startet
+einen kleinen Webserver (nur Python-Standardbibliothek, nur auf 127.0.0.1) mit einer Seite,
+auf der man pro Song Kategorien antippt, sucht, nach "ohne Kreuz" filtert und mit ⌘S
+speichert. Die CSV bleibt die einzige Quelle; vor jedem Speichern gibt es eine `.bak`-Kopie.
+
+### Web-Daten ohne Spotify
+`sync.py web` brauchte bisher eine Spotify-Verbindung. Jetzt kommt alles aus `tags.csv`
+(neues Modul `webdata.py`, getestet), und `sync` erzeugt die Web-Daten am Ende automatisch mit.
+
+### Kleine Extras
+- Unter-Playlists bekommen beim Sync eine Beschreibung ("Dinner · 42 Songs · aktualisiert am …").
+- Web-App: Lieblings-Mixe als Favoriten speichern (z.B. "Ohne Rap ausser Ye").
+- GitHub Actions: Tests bei jedem Push, Web-App automatisch auf GitHub Pages.
+
+### Offen / zu testen
+- [ ] Kategorien festlegen und taggen
+- [ ] `sync` mit echten Kategorien laufen lassen
+- [ ] Repo öffentlich schalten, Pages aktivieren, auf ihrem Handy installieren
+- [ ] Login in der Homescreen-App auf iPhone testen (iOS behandelt Weiterleitungen in
+      Homescreen-Apps speziell)
+- [ ] Optional: eigene Cover-Bilder pro Kategorie
