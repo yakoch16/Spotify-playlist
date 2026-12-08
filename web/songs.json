@@ -1,0 +1,549 @@
+{
+ "generated": "demo",
+ "prefix": "Für Name – ",
+ "master": "demo-master",
+ "categories": [
+  {
+   "name": "Dinner",
+   "playlist": "demo-dinner",
+   "count": 13
+  },
+  {
+   "name": "Chill",
+   "playlist": "demo-chill",
+   "count": 9
+  },
+  {
+   "name": "Party",
+   "playlist": "demo-party",
+   "count": 10
+  },
+  {
+   "name": "Hip-Hop",
+   "playlist": "demo-hip-hop",
+   "count": 26
+  },
+  {
+   "name": "Reggae",
+   "playlist": "demo-reggae",
+   "count": 16
+  },
+  {
+   "name": "Kanye",
+   "playlist": "demo-kanye",
+   "count": 15
+  },
+  {
+   "name": "Roadtrip",
+   "playlist": "demo-roadtrip",
+   "count": 12
+  }
+ ],
+ "songs": [
+  {
+   "uri": "spotify:track:demo001",
+   "title": "Demo-Song 1",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo002",
+   "title": "Demo-Song 2",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo003",
+   "title": "Demo-Song 3",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo004",
+   "title": "Demo-Song 4",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Kanye",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo005",
+   "title": "Demo-Song 5",
+   "artist": "Demo",
+   "tags": [
+    "Dinner"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo006",
+   "title": "Demo-Song 6",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo007",
+   "title": "Demo-Song 7",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo008",
+   "title": "Demo-Song 8",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Party",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo009",
+   "title": "Demo-Song 9",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo010",
+   "title": "Demo-Song 10",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo011",
+   "title": "Demo-Song 11",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo012",
+   "title": "Demo-Song 12",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo013",
+   "title": "Demo-Song 13",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo014",
+   "title": "Demo-Song 14",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo015",
+   "title": "Demo-Song 15",
+   "artist": "Demo",
+   "tags": [
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo016",
+   "title": "Demo-Song 16",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo017",
+   "title": "Demo-Song 17",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo018",
+   "title": "Demo-Song 18",
+   "artist": "Demo",
+   "tags": [
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo019",
+   "title": "Demo-Song 19",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Party",
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo020",
+   "title": "Demo-Song 20",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo021",
+   "title": "Demo-Song 21",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo022",
+   "title": "Demo-Song 22",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo023",
+   "title": "Demo-Song 23",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Kanye",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo024",
+   "title": "Demo-Song 24",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Reggae",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo025",
+   "title": "Demo-Song 25",
+   "artist": "Demo",
+   "tags": [
+    "Party",
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo026",
+   "title": "Demo-Song 26",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Reggae",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo027",
+   "title": "Demo-Song 27",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo028",
+   "title": "Demo-Song 28",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo029",
+   "title": "Demo-Song 29",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Party",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo030",
+   "title": "Demo-Song 30",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo031",
+   "title": "Demo-Song 31",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo032",
+   "title": "Demo-Song 32",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo033",
+   "title": "Demo-Song 33",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Party",
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo034",
+   "title": "Demo-Song 34",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Party",
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo035",
+   "title": "Demo-Song 35",
+   "artist": "Demo",
+   "tags": [
+    "Chill",
+    "Hip-Hop",
+    "Kanye",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo036",
+   "title": "Demo-Song 36",
+   "artist": "Demo",
+   "tags": [
+    "Dinner"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo037",
+   "title": "Demo-Song 37",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo038",
+   "title": "Demo-Song 38",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo039",
+   "title": "Demo-Song 39",
+   "artist": "Demo",
+   "tags": [
+    "Reggae",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo040",
+   "title": "Demo-Song 40",
+   "artist": "Demo",
+   "tags": [
+    "Party",
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo041",
+   "title": "Demo-Song 41",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo042",
+   "title": "Demo-Song 42",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Reggae",
+    "Kanye",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo043",
+   "title": "Demo-Song 43",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo044",
+   "title": "Demo-Song 44",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo045",
+   "title": "Demo-Song 45",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo046",
+   "title": "Demo-Song 46",
+   "artist": "Demo",
+   "tags": [
+    "Party",
+    "Reggae",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo047",
+   "title": "Demo-Song 47",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo048",
+   "title": "Demo-Song 48",
+   "artist": "Demo",
+   "tags": [
+    "Party",
+    "Hip-Hop",
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo049",
+   "title": "Demo-Song 49",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo050",
+   "title": "Demo-Song 50",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo051",
+   "title": "Demo-Song 51",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo052",
+   "title": "Demo-Song 52",
+   "artist": "Demo",
+   "tags": [
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo053",
+   "title": "Demo-Song 53",
+   "artist": "Demo",
+   "tags": [
+    "Reggae"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo054",
+   "title": "Demo-Song 54",
+   "artist": "Demo",
+   "tags": [
+    "Roadtrip"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo055",
+   "title": "Demo-Song 55",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo056",
+   "title": "Demo-Song 56",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Hip-Hop",
+    "Kanye"
+   ]
+  },
+  {
+   "uri": "spotify:track:demo057",
+   "title": "Demo-Song 57",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo058",
+   "title": "Demo-Song 58",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo059",
+   "title": "Demo-Song 59",
+   "artist": "Demo",
+   "tags": []
+  },
+  {
+   "uri": "spotify:track:demo060",
+   "title": "Demo-Song 60",
+   "artist": "Demo",
+   "tags": [
+    "Dinner",
+    "Chill",
+    "Party"
+   ]
+  }
+ ]
+}

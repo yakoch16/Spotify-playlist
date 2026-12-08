@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Unsere Musik</title>
+  <meta name="theme-color" content="#121212">
+  <!-- Damit es als App auf dem Homescreen funktioniert (iPhone + Android) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Unsere Musik">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <header>
+    <h1 id="title">Unsere Musik</h1>
+    <p id="subtitle" class="muted"></p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Playlists</h2>
+      <div id="playlists" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Eigener Mix</h2>
+      <p class="muted small">Tippe auf eine Kategorie: einmal = <span class="tag-in">mit</span>,
+        zweimal = <span class="tag-out">ohne</span>, dreimal = egal.</p>
+      <div id="chips" class="chips"></div>
+      <div id="exceptions"></div>
+
+      <label class="row"><input type="checkbox" id="shuffle"> Zufällige Reihenfolge</label>
+
+      <button id="play" class="primary">Mix in Spotify öffnen</button>
+      <p id="count" class="muted"></p>
+      <p id="status" class="status"></p>
+    </section>
+  </main>
+
+  <footer>
+    <button id="logout" class="link" hidden>Spotify abmelden</button>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

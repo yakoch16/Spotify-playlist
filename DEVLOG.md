@@ -1,0 +1,50 @@
+# Devlog
+
+Laufendes Projekt-Tagebuch: Entscheidungen, Meilensteine, Probleme und Lösungen.
+
+---
+
+## 8. Dezember 2026: Kickoff und Grundgerüst
+
+### Idee
+Eine Master-Playlist als Geschenk, die man nach Stimmung abspielen kann. Spotify kann
+eine Playlist nicht nach eigenen Kategorien filtern, also bauen wir das selbst.
+
+### Entscheidungen
+- **Tags statt fixe Playlists als Quelle.** Jeder Song bekommt in einer Tabelle
+  (`tags.csv`) Kreuze für beliebig viele Kategorien. Alles andere wird daraus berechnet.
+  Grund: So sind auch Kombinationen möglich, die es als Playlist nicht gibt.
+- **Zweistufiger Ausschluss-Filter.** "Kein Hip-Hop, ausser der Song ist auch in Kanye."
+  Regel-Format: `{include: [...], exclude: [{tag, unless: [...]}]}`.
+- **Web-App gleich mitbauen** statt erst am Schluss. Als PWA: Icon auf dem Homescreen,
+  keine App-Store-Hürde, kein Server nötig.
+- **Login in der Web-App mit PKCE.** Kein eigener Server, kein Client Secret im Browser.
+  Feste Kategorien gehen ohne Login, nur der eigene Mix braucht einmal den Login.
+- **CSV mit Semikolon und UTF-8-BOM**, damit Excel und Numbers in der Schweiz
+  die Datei mit Umlauten korrekt öffnen. Beim Einlesen werden Komma und Semikolon erkannt.
+- **Playlist-IDs merken** (`playlists.json`), damit eine umbenannte Playlist nicht
+  doppelt neu erstellt wird.
+
+### Herausforderung: Spotify hat die API im Februar 2026 umgebaut
+Recherche vor dem Coden ergab:
+- Development Mode braucht jetzt Premium, nur **eine App pro Entwickler** und max. **5 Nutzer**.
+- `/playlists/{id}/tracks` wurde entfernt, neu heisst es `/playlists/{id}/items`;
+  im Ergebnis heisst ein Song `item` statt `track`.
+- `POST /users/{id}/playlists` ist weg, neu `POST /me/playlists`.
+- Songs einer Playlist bekommt man nur noch bei **eigenen** Playlists.
+
+Lösung: spotipy ≥ 2.26 (nutzt schon die neuen Pfade), und beim Lesen werden beide
+Feldnamen (`item` und `track`) akzeptiert.
+
+### Herausforderung: Gleiche Filter-Logik in zwei Sprachen
+Python (Skript) und JavaScript (Web-App) müssen exakt gleich filtern. Lösung: eine
+gemeinsame Datei mit Testfällen (`tests/filter_cases.json`), die beide Testsuites prüfen.
+
+### Stand
+- [x] Projektstruktur, `.gitignore`, `.env`-Vorlage
+- [x] `sync.py` mit `check`, `export`, `sync`, `mix`, `web`
+- [x] Filter-Logik + Tests (Python und JavaScript, alle grün)
+- [x] Web-App-Grundgerüst mit Demo-Daten, Homescreen-Icon
+- [ ] Spotify-App im Dashboard anlegen und ersten Login testen
+- [ ] Erste Kategorien taggen
+- [ ] Web-App hosten (HTTPS) und auf ihrem Handy installieren

@@ -1,0 +1,136 @@
+// Login und Spotify-Aufrufe für die Web-App (läuft im Browser ihres Handys).
+//
+// Login-Verfahren: "Authorization Code mit PKCE". Das ist der von Spotify
+// empfohlene Weg für Apps ohne eigenen Server: Es braucht nur die Client-ID,
+// KEIN Client-Secret. Das Secret bleibt also nur auf deinem Mac.
+//
+// Die Login-Daten (Token) werden nur im Browser ihres Handys gespeichert.
+
+const AUTH_URL = "https://accounts.spotify.com/authorize";
+const TOKEN_URL = "https://accounts.spotify.com/api/token";
+const API = "https://api.spotify.com/v1";
+const SCOPES = "playlist-modify-private playlist-modify-public playlist-read-private";
+
+const clientId = () => (window.APP_CONFIG || {}).clientId;
+// Die Adresse der Web-App selbst. Genau diese muss im Dashboard als Redirect URI stehen.
+const redirectUri = () => location.origin + location.pathname.replace(/index\.html$/, "");
+
+function base64url(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function randomString(length) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const values = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(values, (v) => chars[v % chars.length]).join("");
+}
+
+export function isLoggedIn() {
+  return !!localStorage.getItem("refresh_token");
+}
+
+export function logout() {
+  ["access_token", "refresh_token", "expires_at", "mix_playlist_id"].forEach((k) =>
+    localStorage.removeItem(k));
+}
+
+// Schritt 1: zu Spotify weiterleiten
+export async function login() {
+  if (!clientId()) throw new Error("Keine Client-ID (web/config.js fehlt).");
+  const verifier = randomString(64);
+  localStorage.setItem("pkce_verifier", verifier);
+  const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: clientId(),
+    scope: SCOPES,
+    code_challenge_method: "S256",
+    code_challenge: challenge,
+    redirect_uri: redirectUri(),
+  });
+  location.href = `${AUTH_URL}?${params}`;
+}
+
+async function requestToken(body) {
+  const res = await fetch(TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: clientId(), ...body }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error_description || data.error || "Login fehlgeschlagen");
+  localStorage.setItem("access_token", data.access_token);
+  localStorage.setItem("expires_at", String(Date.now() + (data.expires_in - 60) * 1000));
+  if (data.refresh_token) localStorage.setItem("refresh_token", data.refresh_token);
+}
+
+// Schritt 2: Spotify schickt sie mit ?code=... zurück. Diesen Code gegen ein Token tauschen.
+export async function handleRedirect() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get("code");
+  const error = params.get("error");
+  if (!code && !error) return;
+  history.replaceState(null, "", redirectUri()); // Adresse wieder aufräumen
+  if (error) throw new Error("Login abgebrochen");
+  await requestToken({
+    grant_type: "authorization_code",
+    code,
+    redirect_uri: redirectUri(),
+    code_verifier: localStorage.getItem("pkce_verifier"),
+  });
+  localStorage.removeItem("pkce_verifier");
+}
+
+async function accessToken() {
+  if (Date.now() > Number(localStorage.getItem("expires_at") || 0)) {
+    await requestToken({ grant_type: "refresh_token", refresh_token: localStorage.getItem("refresh_token") });
+  }
+  return localStorage.getItem("access_token");
+}
+
+async function api(path, method = "GET", body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const err = new Error((data && data.error && data.error.message) || `Spotify-Fehler ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+// Ihre eigene "Mix"-Playlist finden oder einmalig anlegen.
+async function mixPlaylistId(name) {
+  const saved = localStorage.getItem("mix_playlist_id");
+  if (saved) {
+    try {
+      await api(`/playlists/${saved}?fields=id`);
+      return saved;
+    } catch (e) {
+      if (e.status !== 404) throw e; // gelöscht -> neu erstellen
+    }
+  }
+  const pl = await api("/me/playlists", "POST", {
+    name,
+    public: false,
+    description: "Wird von der App immer wieder neu gefüllt.",
+  });
+  localStorage.setItem("mix_playlist_id", pl.id);
+  return pl.id;
+}
+
+// Mix-Playlist mit den gegebenen Songs füllen (max. 100 pro Anfrage). Gibt die Playlist-ID zurück.
+export async function fillMix(name, uris) {
+  const id = await mixPlaylistId(name);
+  await api(`/playlists/${id}/items`, "PUT", { uris: uris.slice(0, 100) });
+  for (let i = 100; i < uris.length; i += 100) {
+    await api(`/playlists/${id}/items`, "POST", { uris: uris.slice(i, i + 100) });
+  }
+  return id;
+}

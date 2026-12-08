@@ -1,0 +1,257 @@
+"""
+Hauptprogramm. Aufruf im Terminal (im Projektordner, mit aktivierter Umgebung):
+
+    python sync.py check        Login testen und Master-Playlist anzeigen
+    python sync.py export       Songs aus der Master-Playlist in tags.csv übernehmen
+    python sync.py sync         Pro Kategorie eine Unter-Playlist erstellen/aktualisieren
+    python sync.py web          Daten für die Web-App erzeugen (web/songs.json)
+    python sync.py mix ...      Einen gefilterten Mix als Playlist erstellen (zum Testen)
+
+Beispiele für mix:
+    python sync.py mix --ohne "Hip-Hop ausser Kanye" --ohne Reggae
+    python sync.py mix --nur Dinner,Chill --ohne Party
+
+Mit --probe (bei sync und mix) wird nur angezeigt, was passieren würde,
+ohne etwas bei Spotify zu ändern.
+"""
+
+import argparse
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+import filters
+import spotify_client as spc
+import tags
+
+TAGS_FILE = "tags.csv"
+STATE_FILE = "playlists.json"      # merkt sich, welche Kategorie welche Playlist-ID hat
+WEB_DATA_FILE = os.path.join("web", "songs.json")
+WEB_CONFIG_FILE = os.path.join("web", "config.js")
+MIX_NAME = "Mix"
+
+
+# ---------- kleine Hilfsfunktionen ----------
+
+def load_state():
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    return {"playlists": {}}
+
+
+def save_state(state):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def get_or_create_playlist(sp, state, key, name, settings, probe):
+    """
+    Findet die Playlist für eine Kategorie oder legt sie neu an.
+    Zuerst über die gespeicherte ID (so bleibt die Playlist dieselbe, auch wenn
+    du sie umbenennst), dann über den Namen, sonst wird sie neu erstellt.
+    """
+    saved = state["playlists"].get(key)
+    if saved and spc.playlist_exists(sp, saved):
+        return saved
+    found = spc.find_my_playlist(sp, name)
+    if found:
+        state["playlists"][key] = found
+        return found
+    if probe:
+        print(f"  (würde neue Playlist '{name}' erstellen)")
+        return None
+    print(f"  Neue Playlist erstellt: {name}")
+    new_id = spc.create_playlist(sp, name, settings["public"])
+    state["playlists"][key] = new_id
+    return new_id
+
+
+def load_tagged_songs_in_master_order(sp, settings):
+    """
+    Liest die Master-Playlist und die Tabelle und kombiniert beides:
+    Reihenfolge und Songs aus der Master-Playlist, Kategorien aus der Tabelle.
+    """
+    categories, tagged = tags.read_tags(TAGS_FILE)
+    if not categories:
+        sys.exit("tags.csv hat noch keine Kategorie-Spalten. Zuerst 'python sync.py export' "
+                 "ausführen und Kategorien als Spalten hinzufügen.")
+    master = spc.read_playlist_songs(sp, settings["master"])
+    by_uri = {s["uri"]: s for s in tagged}
+
+    songs, untagged = [], 0
+    for m in master:
+        t = by_uri.get(m["uri"])
+        if t is None:
+            untagged += 1
+        songs.append({**m, "tags": set(t["tags"]) if t else set()})
+    if untagged:
+        print(f"Hinweis: {untagged} Songs aus der Master-Playlist fehlen noch in tags.csv. "
+              "Führe 'python sync.py export' aus und setze die Kreuze.")
+    return categories, songs
+
+
+# ---------- die einzelnen Befehle ----------
+
+def cmd_check(args, settings):
+    sp = spc.connect(settings)
+    me = sp.current_user()
+    print(f"Eingeloggt als: {me.get('display_name') or me['id']}")
+    pl = sp.playlist(settings["master"], fields="name,owner.id")
+    print(f"Master-Playlist: {pl['name']}")
+    if pl["owner"]["id"] != me["id"]:
+        print("Achtung: Die Master-Playlist gehört nicht dir. Spotify liefert die Songs "
+              "nur bei eigenen Playlists.")
+    songs = spc.read_playlist_songs(sp, settings["master"])
+    print(f"Songs darin: {len(songs)}")
+    print("Alles bereit!")
+
+
+def cmd_export(args, settings):
+    sp = spc.connect(settings)
+    categories, tagged = tags.read_tags(TAGS_FILE)
+
+    # Neue Kategorien über --kategorien hinzufügen
+    for name in (args.kategorien or "").split(","):
+        name = name.strip()
+        if name and name not in categories:
+            categories.append(name)
+            print(f"Neue Kategorie-Spalte: {name}")
+
+    print("Lese Master-Playlist ...")
+    master = spc.read_playlist_songs(sp, settings["master"])
+    merged, new_count, orphans = tags.merge_with_master(categories, tagged, master)
+    tags.write_tags(TAGS_FILE, categories, merged)
+
+    print(f"{TAGS_FILE} gespeichert: {len(master)} Songs, davon {new_count} neu.")
+    if orphans:
+        print(f"{len(orphans)} Songs stehen noch in der Tabelle, sind aber nicht mehr in der "
+              "Master-Playlist (am Ende der Tabelle, du kannst sie dort löschen):")
+        for s in orphans:
+            print(f"  - {s['title']} – {s['artist']}")
+    untagged = sum(1 for s in merged if not s["tags"])
+    if untagged:
+        print(f"{untagged} Songs haben noch kein Kreuz.")
+
+
+def cmd_sync(args, settings):
+    sp = spc.connect(settings)
+    categories, songs = load_tagged_songs_in_master_order(sp, settings)
+    state = load_state()
+
+    for cat in categories:
+        uris = [s["uri"] for s in songs if cat in s["tags"]]
+        name = settings["prefix"] + cat
+        print(f"{name}: {len(uris)} Songs")
+        if args.probe:
+            continue
+        pid = get_or_create_playlist(sp, state, cat, name, settings, args.probe)
+        spc.set_playlist_songs(sp, pid, uris)
+        save_state(state)  # nach jeder Playlist speichern, falls etwas schiefgeht
+
+    if args.probe:
+        print("(Probelauf: nichts wurde geändert)")
+    else:
+        print("Fertig! Alle Unter-Playlists sind aktuell.")
+
+
+def cmd_mix(args, settings):
+    rule = filters.parse_rule(args.nur, args.ohne)
+    sp = spc.connect(settings)
+    categories, songs = load_tagged_songs_in_master_order(sp, settings)
+
+    unknown = [c for c in filters.rule_categories(rule) if c not in categories]
+    if unknown:
+        sys.exit(f"Unbekannte Kategorie(n): {unknown}. Vorhanden: {categories}")
+
+    result = filters.filter_songs(songs, rule)
+    print(f"Regel: {json.dumps(rule, ensure_ascii=False)}")
+    print(f"{len(result)} von {len(songs)} Songs passen.")
+    if args.probe:
+        for s in result[:20]:
+            print(f"  {s['title']} – {s['artist']}")
+        if len(result) > 20:
+            print(f"  ... und {len(result) - 20} weitere")
+        return
+
+    state = load_state()
+    name = settings["prefix"] + MIX_NAME
+    pid = get_or_create_playlist(sp, state, "__mix__", name, settings, False)
+    spc.set_playlist_songs(sp, pid, [s["uri"] for s in result])
+    save_state(state)
+    print(f"Playlist '{name}' aktualisiert: https://open.spotify.com/playlist/{pid}")
+
+
+def cmd_web(args, settings):
+    """
+    Schreibt web/songs.json: alle Songs mit ihren Kategorien und die Links
+    zu den Unter-Playlists. Die Web-App liest nur diese Datei, sie braucht
+    dafür keinen Zugriff auf deinen Account.
+    """
+    sp = spc.connect(settings)
+    categories, songs = load_tagged_songs_in_master_order(sp, settings)
+    state = load_state()
+    master_id = sp.playlist(settings["master"], fields="id")["id"]
+
+    data = {
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "prefix": settings["prefix"],
+        "master": master_id,
+        "categories": [
+            {"name": c, "playlist": state["playlists"].get(c),
+             "count": sum(1 for s in songs if c in s["tags"])}
+            for c in categories
+        ],
+        "songs": [
+            {"uri": s["uri"], "title": s["title"], "artist": s["artist"],
+             "tags": [c for c in categories if c in s["tags"]]}
+            for s in songs
+        ],
+    }
+    with open(WEB_DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+
+    # Die Client-ID ist für die Web-App nötig und nicht geheim (das Secret schon!).
+    with open(WEB_CONFIG_FILE, "w", encoding="utf-8") as f:
+        f.write("// Automatisch erzeugt von 'python sync.py web'. Enthält KEIN Secret.\n")
+        f.write(f"window.APP_CONFIG = {json.dumps({'clientId': os.getenv('SPOTIPY_CLIENT_ID')})};\n")
+
+    missing = [c["name"] for c in data["categories"] if not c["playlist"]]
+    print(f"{WEB_DATA_FILE} gespeichert ({len(songs)} Songs, {len(categories)} Kategorien).")
+    if missing:
+        print(f"Hinweis: Für {missing} gibt es noch keine Playlist. Zuerst 'python sync.py sync'.")
+
+
+# ---------- Programmstart ----------
+
+def main():
+    parser = argparse.ArgumentParser(description="Spotify-Playlist-Sortierer")
+    sub = parser.add_subparsers(dest="befehl", required=True)
+
+    sub.add_parser("check", help="Login testen")
+
+    p = sub.add_parser("export", help="Master-Playlist in tags.csv übernehmen")
+    p.add_argument("--kategorien", help='Neue Kategorie-Spalten, z.B. "Dinner,Reggae"')
+
+    p = sub.add_parser("sync", help="Unter-Playlists erstellen/aktualisieren")
+    p.add_argument("--probe", action="store_true", help="nur anzeigen, nichts ändern")
+
+    p = sub.add_parser("mix", help="Gefilterten Mix erstellen")
+    p.add_argument("--nur", action="append", help='nur diese Kategorien, z.B. "Dinner,Chill"')
+    p.add_argument("--ohne", action="append", help='z.B. "Hip-Hop ausser Kanye" (mehrfach möglich)')
+    p.add_argument("--probe", action="store_true", help="nur anzeigen, nichts ändern")
+
+    sub.add_parser("web", help="Daten für die Web-App erzeugen")
+
+    args = parser.parse_args()
+    # Immer im Projektordner arbeiten, egal von wo aus das Skript gestartet wird
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    settings = spc.load_settings()
+    commands = {"check": cmd_check, "export": cmd_export, "sync": cmd_sync,
+                "mix": cmd_mix, "web": cmd_web}
+    commands[args.befehl](args, settings)
+
+
+if __name__ == "__main__":
+    main()
