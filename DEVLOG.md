@@ -71,6 +71,11 @@ speichert. Die CSV bleibt die einzige Quelle; vor jedem Speichern gibt es eine `
 - Web-App: Lieblings-Mixe als Favoriten speichern (z.B. "Ohne Rap ausser Ye").
 - GitHub Actions: Tests bei jedem Push, Web-App automatisch auf GitHub Pages.
 
+### Name und Logo
+Die App heisst auf ihrem Homescreen **"Spotify uf crack"**. Logo: ein grünes Herz mit den
+drei Spotify-Wellen auf lila Verlauf (aus fünf Entwürfen ausgewählt, als SVG gezeichnet
+und für iPhone/Android als PNG gerendert).
+
 ### Offen / zu testen
 - [ ] Kategorien festlegen und taggen
 - [ ] `sync` mit echten Kategorien laufen lassen

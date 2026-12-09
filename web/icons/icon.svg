@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#7a3e5c"/><stop offset="1" stop-color="#3b2a5a"/></linearGradient></defs>
-  <rect width="512" height="512" rx="112" fill="url(#g)"/>
-  <path d="M256 400c-10 0-120-70-150-140-25-58 10-118 70-118 38 0 62 22 80 48 18-26 42-48 80-48 60 0 95 60 70 118-30 70-140 140-150 140z" fill="#e8a0bf"/>
-  <path d="M290 170v120a34 34 0 1 1-20-31v-77l-60 14v104a34 34 0 1 1-20-31V180z" fill="#121212"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3e5c"/><stop offset="1" stop-color="#3b2a5a"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset="1" stop-color="#e0306e"/></linearGradient>
+<linearGradient id="gh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1ed760"/><stop offset="1" stop-color="#e8a0bf"/></linearGradient></defs>
+<rect width="512" height="512" fill="url(#g)"/><g transform="translate(256 256) scale(0.82) translate(-256 -250)"><path d="M256 444 C 130 350, 44 268, 44 176 C 44 104, 98 62, 156 62 C 202 62, 236 88, 256 124 C 276 88, 310 62, 356 62 C 414 62, 468 104, 468 176 C 468 268, 382 350, 256 444 Z" fill="#1ed760"/><path d="M150 190 Q 262 150 364 212" fill="none" stroke="#121212" stroke-width="36" stroke-linecap="round"/><path d="M166 262 Q 258 230 346 276" fill="none" stroke="#121212" stroke-width="29" stroke-linecap="round"/><path d="M184 328 Q 256 306 326 336" fill="none" stroke="#121212" stroke-width="22" stroke-linecap="round"/></g></svg>

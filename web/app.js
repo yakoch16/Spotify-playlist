@@ -191,11 +191,12 @@ async function main() {
   const names = new Set(data.categories.map((c) => c.name));
   for (const k of Object.keys(state.modes)) if (!names.has(k)) delete state.modes[k];
 
+  let subtitle = `${data.songs.length} Songs`;
   if (data.prefix) {
     const name = data.prefix.replace(/^Für\s+/i, "").replace(/[\s–-]+$/, "");
-    if (name) $("title").textContent = `Für ${name}`;
+    if (name) subtitle = `Für ${name} · ${subtitle}`;
   }
-  $("subtitle").textContent = `${data.songs.length} Songs`;
+  $("subtitle").textContent = subtitle;
   renderPlaylists();
   renderFilter();
   renderFavorites();
