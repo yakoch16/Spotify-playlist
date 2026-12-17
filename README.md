@@ -50,18 +50,53 @@ cp config.example.env .env      # danach .env mit deinen Werten ausfüllen
 ### 3. Benutzen
 ```bash
 python sync.py check                       # Login testen
-python sync.py export                      # neue Songs in tags.csv übernehmen
-python tagger.py                           # Kreuze setzen im Browser (oder tags.csv in Excel)
+python sync.py export                      # neue Songs in tags.csv übernehmen (--aufraeumen: gelöschte entfernen)
+python sync.py genres                      # optional: Spotify-Genres als Hinweis fürs Taggen
+python tagger.py                           # Kategorien setzen im Browser (oder tags.csv in Excel)
 python sync.py sync --probe                # zeigt nur an, was passieren würde
 python sync.py sync                        # Unter-Playlists erstellen
 python sync.py mix --ohne "Hip-Hop ausser Kanye" --ohne Reggae --probe
 python sync.py web                         # Daten für die Web-App (macht sync auch automatisch)
 ```
 
+### Änderungen später (Songs oder Kategorien)
+1. Songs in Spotify zur Master-Playlist hinzufügen oder entfernen, Reihenfolge ändern: alles erlaubt.
+   Kategorien hängen an der Spotify-ID des Songs, nicht an der Position.
+2. Optional `python tagger.py`: neue Songs taggen (es geht beim ersten offenen Song weiter)
+   oder alte korrigieren (`/liste`). Neue Kategorie = neue Zeile in `kategorien.txt`.
+3. `python sync.py update`: liest die Master-Playlist, entfernt gelöschte Songs,
+   aktualisiert alle Unter-Playlists und schreibt `web/songs.json`. Danach öffnet sich
+   die GitHub-Upload-Seite: `web/songs.json` hineinziehen, "Commit changes". Nach etwa
+   einer Minute ist die App aktuell.
+
+`PLAYLIST_PREFIX` und `PLAYLISTS_PUBLIC` in `.env` wirken beim nächsten `update` auch auf
+bestehende Playlists (Name und öffentlich/privat werden jedes Mal gesetzt).
+
+### Übergabe-Checkliste
+- [ ] In `.env` `PLAYLISTS_PUBLIC=true`, dann `python sync.py update` (private Playlists
+      kann sie per Link nicht öffnen). Master-Playlist in Spotify ebenfalls öffentlich machen.
+- [ ] Ihre Spotify-E-Mail im Developer Dashboard unter User Management eintragen
+      (nur nötig für "Eigener Mix").
+- [ ] Auf ihrem Handy https://yakoch16.github.io/Spotify-playlist/ öffnen,
+      "Zum Home-Bildschirm" hinzufügen.
+
 ### Tagging-Tool
-`python tagger.py` öffnet eine lokale Seite mit allen Songs. Pro Song Kategorien antippen,
-neue Kategorien oben hinzufügen, mit ⌘S speichern. Filter "Nur ohne Kreuz" zeigt, was noch fehlt,
-▶ spielt den Song in Spotify an. Vor jedem Speichern wird `tags.csv.bak` angelegt.
+`python tagger.py` zeigt einen Song nach dem anderen, in der Reihenfolge der Master-Playlist,
+mit eingebettetem Spotify-Player. Jede Kategorie hat eine Taste:
+
+| Taste | Aktion |
+|---|---|
+| `1`–`9`, `0`, `q` … `p` | Kategorie an/aus (beliebig viele pro Song) |
+| `Enter` / `→` | fertig, nächster Song |
+| `←` | zurück |
+| `-` | Kategorien vom vorherigen Song übernehmen |
+| `Leertaste` / `↑` | Play/Pause / 30 s vorspulen |
+
+Jeder Tastendruck wird sofort in `tags.csv` gespeichert, der Fortschritt in
+`tagger_progress.json`. Beim nächsten Start geht es beim ersten offenen Song weiter.
+Die Kategorien (und damit die Tasten) stehen in `kategorien.txt`; fehlende Spalten
+ergänzt das Tool beim Start. Unter `/liste` gibt es alle Songs als Liste zum Suchen
+und Korrigieren. Beim Start wird `tags.csv.bak` angelegt.
 
 ### Tabelle `tags.csv`
 | uri | Titel | Interpret | Dinner | Reggae | Hip-Hop | Kanye |

@@ -83,3 +83,55 @@ und für iPhone/Android als PNG gerendert).
 - [ ] Login in der Homescreen-App auf iPhone testen (iOS behandelt Weiterleitungen in
       Homescreen-Apps speziell)
 - [ ] Optional: eigene Cover-Bilder pro Kategorie
+
+---
+
+## 17. Dezember 2026: Echte Master-Playlist, schnelles Tagging
+
+### Ausgangslage
+Die Master-Playlist ist fertig: rund 500 bis 600 Songs, schon grob vorsortiert.
+Dazu 16 Kategorien, von "classics" über "🐐" (Kanye) bis "dütschi lieder".
+Ein Song kann in mehreren Kategorien sein.
+
+### Entscheid: Ein Song nach dem anderen statt Liste
+Die Listenansicht vom 9. Dezember zeigt pro Song 16 Knöpfe, bei 600 Songs viel Scrollen
+und Zielen mit der Maus. Neu ist die Hauptansicht ein einzelner Song mit Player,
+jede Kategorie hat eine Taste (`1`–`0`, `q`–`z`), `Enter` geht zum nächsten Song.
+So bleiben die Hände auf der Tastatur. Die Liste gibt es weiter unter `/liste`.
+
+- **Sofort speichern** statt ⌘S: jede Änderung geht direkt in `tags.csv`, Fortschritt
+  ("erledigt") in `tagger_progress.json`. Ein Song ohne Kategorie kann trotzdem
+  "erledigt" sein, darum zählt nicht "hat ein Kreuz", sondern "wurde mit Enter bestätigt".
+- **"Wie vorheriger Song" (`-`)**: Die Playlist ist vorsortiert, ähnliche Songs stehen
+  hintereinander. Ein Tastendruck übernimmt die Kategorien des vorherigen Songs.
+- **Kategorien in `kategorien.txt`**: eine Datei, die Reihenfolge bestimmt die Tasten.
+- **Genre-Hinweis**: `python sync.py genres` holt die Spotify-Genres der Interpreten.
+  Spotify hat die Sammelabfrage für mehrere Interpreten 2026 entfernt, darum eine
+  Anfrage pro Interpret.
+- **Player**: offizielle Spotify-Einbettung (iFrame API), steuerbar mit Leertaste.
+  Stolperstein: Klickt man in den Player, bekommt er die Tastatur. Die Seite zeigt dann
+  einen Hinweis, dass man kurz auf die Seite klicken soll.
+
+### Tests
+Neue Tests für das Tagging-Tool (`tests/test_tagger.py`), ausserdem mit 560 Testsongs
+im Browser durchgespielt.
+
+### Umbenennen mitten im Taggen
+Nach 32 Songs: "chill" heisst neu "r&b", dazu kommt "hässig". Umbenannt direkt in
+`tags.csv` (Spalte und Kreuze), während das Tool lief, vorher Kopie
+`tags.vor-umbenennen.csv`. Das Tool liest die Datei bei jedem Speichern neu, also reichte
+ein Neuladen der Seite. Für weitere Kategorien gibt es jetzt die Tasten `u i o p`. Kurz danach kam noch "feel-good" dazu (Taste `i`).
+
+### Review und Update-Ablauf
+Nach dem Taggen (549 Songs, 18 Kategorien) eine Durchsicht: Lo & Leduc zu "schwizer lieder",
+Kanye-Features mit 🐐 ergänzt, "dinner party" geschärft (Faustregel: passt es bei halber
+Lautstärke, während man redet?).
+
+Damit Änderungen später einfach sind, gibt es jetzt **einen Befehl: `python sync.py update`**
+(export mit Aufräumen, sync, Web-Daten). Zum Veröffentlichen reicht es, `web/songs.json` auf
+der GitHub-Upload-Seite hineinzuziehen; GitHub Actions stellt die App dann neu bereit.
+Kein git auf dem Mac nötig.
+
+**Überraschung schützen:** Die Playlists bleiben bis zur Übergabe privat. `sync` setzt Name
+und öffentlich/privat bei jedem Lauf neu, also reicht am Tag X `PLAYLISTS_PUBLIC=true` und
+ein `update`.
